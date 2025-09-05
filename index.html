@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องคิดเลข - Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .calculator-button {
+            transition: all 0.2s ease;
+        }
+        .calculator-button:active {
+            transform: scale(0.95);
+        }
+        .display-text {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 flex items-center justify-center p-4">
+    <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 shadow-2xl border border-white/20">
+        <div class="bg-gray-900 rounded-2xl p-6 mb-6 shadow-inner">
+            <div class="text-right">
+                <div id="expression" class="text-gray-400 text-sm h-6 mb-2 overflow-hidden"></div>
+                <div id="display" class="text-white text-4xl font-bold display-text min-h-[3rem] flex items-center justify-end">0</div>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-4 gap-4">
+            <!-- Row 1 -->
+            <button onclick="clearAll()" class="calculator-button bg-red-500 hover:bg-red-600 text-white font-semibold py-4 px-6 rounded-xl text-lg shadow-lg">C</button>
+            <button onclick="clearEntry()" class="calculator-button bg-orange-500 hover:bg-orange-600 text-white font-semibold py-4 px-6 rounded-xl text-lg shadow-lg">CE</button>
+            <button onclick="deleteLast()" class="calculator-button bg-orange-500 hover:bg-orange-600 text-white font-semibold py-4 px-6 rounded-xl text-lg shadow-lg">⌫</button>
+            <button onclick="inputOperator('/')" class="calculator-button bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">÷</button>
+            
+            <!-- Row 2 -->
+            <button onclick="inputNumber('7')" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">7</button>
+            <button onclick="inputNumber('8')" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">8</button>
+            <button onclick="inputNumber('9')" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">9</button>
+            <button onclick="inputOperator('*')" class="calculator-button bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">×</button>
+            
+            <!-- Row 3 -->
+            <button onclick="inputNumber('4')" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">4</button>
+            <button onclick="inputNumber('5')" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">5</button>
+            <button onclick="inputNumber('6')" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">6</button>
+            <button onclick="inputOperator('-')" class="calculator-button bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">−</button>
+            
+            <!-- Row 4 -->
+            <button onclick="inputNumber('1')" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">1</button>
+            <button onclick="inputNumber('2')" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">2</button>
+            <button onclick="inputNumber('3')" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">3</button>
+            <button onclick="inputOperator('+')" class="calculator-button bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">+</button>
+            
+            <!-- Row 5 -->
+            <button onclick="inputNumber('0')" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg col-span-2">0</button>
+            <button onclick="inputDecimal()" class="calculator-button bg-gray-700 hover:bg-gray-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">.</button>
+            <button onclick="calculate()" class="calculator-button bg-green-500 hover:bg-green-600 text-white font-semibold py-4 px-6 rounded-xl text-xl shadow-lg">=</button>
+        </div>
+        
+        <div class="mt-6 text-center">
+            <h1 class="text-white/80 text-lg font-medium">เครื่องคิดเลข</h1>
+            <p class="text-white/60 text-sm mt-1">Calculator App</p>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let expression = document.getElementById('expression');
+        let currentInput = '0';
+        let operator = null;
+        let previousInput = null;
+        let waitingForOperand = false;
+        let fullExpression = '';
+
+        function updateDisplay() {
+            display.textContent = currentInput;
+            expression.textContent = fullExpression;
+        }
+
+        function inputNumber(num) {
+            if (waitingForOperand) {
+                currentInput = num;
+                waitingForOperand = false;
+            } else {
+                currentInput = currentInput === '0' ? num : currentInput + num;
+            }
+            updateDisplay();
+        }
+
+        function inputDecimal() {
+            if (waitingForOperand) {
+                currentInput = '0.';
+                waitingForOperand = false;
+            } else if (currentInput.indexOf('.') === -1) {
+                currentInput += '.';
+            }
+            updateDisplay();
+        }
+
+        function inputOperator(nextOperator) {
+            const inputValue = parseFloat(currentInput);
+
+            if (previousInput === null) {
+                previousInput = inputValue;
+                fullExpression = currentInput + ' ' + getOperatorSymbol(nextOperator) + ' ';
+            } else if (operator) {
+                const result = performCalculation();
+                
+                if (result === null) return;
+                
+                currentInput = String(result);
+                previousInput = result;
+                fullExpression = currentInput + ' ' + getOperatorSymbol(nextOperator) + ' ';
+            }
+
+            waitingForOperand = true;
+            operator = nextOperator;
+            updateDisplay();
+        }
+
+        function getOperatorSymbol(op) {
+            switch(op) {
+                case '+': return '+';
+                case '-': return '−';
+                case '*': return '×';
+                case '/': return '÷';
+                default: return op;
+            }
+        }
+
+        function performCalculation() {
+            const prev = previousInput;
+            const current = parseFloat(currentInput);
+
+            if (prev === null || isNaN(current)) return null;
+
+            let result;
+            switch (operator) {
+                case '+':
+                    result = prev + current;
+                    break;
+                case '-':
+                    result = prev - current;
+                    break;
+                case '*':
+                    result = prev * current;
+                    break;
+                case '/':
+                    if (current === 0) {
+                        alert('ไม่สามารถหารด้วยศูนย์ได้');
+                        return null;
+                    }
+                    result = prev / current;
+                    break;
+                default:
+                    return null;
+            }
+
+            // Round to avoid floating point precision issues
+            return Math.round((result + Number.EPSILON) * 100000000) / 100000000;
+        }
+
+        function calculate() {
+            if (operator && previousInput !== null && !waitingForOperand) {
+                fullExpression += currentInput + ' = ';
+                const result = performCalculation();
+                
+                if (result !== null) {
+                    currentInput = String(result);
+                    previousInput = null;
+                    operator = null;
+                    waitingForOperand = true;
+                    updateDisplay();
+                }
+            }
+        }
+
+        function clearAll() {
+            currentInput = '0';
+            previousInput = null;
+            operator = null;
+            waitingForOperand = false;
+            fullExpression = '';
+            updateDisplay();
+        }
+
+        function clearEntry() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9') {
+                inputNumber(key);
+            } else if (key === '.') {
+                inputDecimal();
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                inputOperator(key);
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Escape') {
+                clearAll();
+            } else if (key === 'Backspace') {
+                event.preventDefault();
+                deleteLast();
+            }
+        });
+
+        // Initialize display
+        updateDisplay();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97a40e80d34c893b',t:'MTc1NzA1Nzc5Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
